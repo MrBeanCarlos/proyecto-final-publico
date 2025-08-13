@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar empleado</title>
+</head>
+<body>
+    <h1>Editabdo el empleado {{ empleado.nombre }}</h1>
+    <form method="POST">
+        <label>Nombre:</label><br>
+        <input type="text" name="nombre" value="{{ empleado.nombre }}" required><br><br>
+
+        <label>Turno:</label><br>
+        <input type="text" name="turno" value="{{ empleado.turno }}"><br><br>
+
+        <label>Día de descanso:</label><br>
+        <input type="text" name="descanso" value="{{ empleado.descanso }}"><br><br>
+
+        <label>
+            <input type="checkbox" name="no_rotar" {% if empleado.no_rotar %}checked{% endif %}>
+            No rotar
+        </label><br><br>
+
+        <button type="submit">Guardar</button>
+        <a href="{{ url_for('index') }}">Cancelar</a>
+    </form>
+</body>
+</html>

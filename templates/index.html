@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Creador de horarios :D</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f5f5f5;
+        }
+        table {
+            width: 60%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        h1 {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Creador de horarios :D</h1>
+    <h2>Agrega un nuevo empleado</h2>
+    <form method="POST" action="{{ url_for('agregar') }}">
+
+        <label>Nombre:</label><br>
+        <input type="text" name="nombre" required><br><br>
+            {% if mensaje %}
+            <div style="color: red; text-align: left; font-weight: bold;">
+                {{ mensaje }}
+            </div>
+            {% endif %}
+
+        <label>Turno:</label><br>
+        <input type="text" name="turno" placeholder="Ej. 9:00-17:00"><br><br>
+
+        <label>Día de descanso:</label><br>
+        <input type="text" name="descanso" placeholder="Ej. Lunes"><br><br>
+
+        <button type="submit">Agregar empleado</button><br><br>
+        
+    </form>
+    <form action="{{ url_for('rotar') }}" method="get">
+        <button type="submit">Rotar Turnos semanalmente</button>
+    </form>
+    <form action="{{ url_for('descargar_csv') }}" method="get">
+        <button type="submit">Exportar a CSV</button>
+    </form>
+    <hr><br>
+    <table>
+        <tr>
+            <th>Nombre</th>
+            <th>Lunes</th>
+            <th>Martes</th>
+            <th>Miércoles</th>
+            <th>Jueves</th>
+            <th>Viernes</th>
+            <th>Sábado</th>
+            <th>Domingo</th>
+            <th>No Rotar</th>
+        </tr>
+        {% for persona in empleados if persona.turno in turnos_mañana %}
+        <tr>
+            <td>{{ persona.nombre }}</td>
+            {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] %}
+            <td>
+                {% if dia == persona.descanso %}
+                    <strong>Descanso</strong>
+                {% else %}
+                    {{ persona.turno }}
+                {% endif %}
+            </td>
+            {% endfor %}
+            <td>
+                <form method="POST" action="{{ url_for('no_rotar', nombre=persona.nombre) }}" style="display:inline;">
+                    <input type="checkbox" name="no_rotar" onchange="this.form.submit()" {% if persona.no_rotar %}checked{% endif %}>
+                </form>
+            <td>
+                <form method="POST" action="{{ url_for('eliminar', nombre=persona.nombre) }}" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Quieres eliminar a *{{ persona.nombre }}*?')">Eliminar</button>
+                </form>
+            </td>
+            <td>
+                <form method="GET" action="{{ url_for('editar', nombre=persona.nombre) }}" style="display:inline;">
+                    <button type="submit">Editar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+
+        <tr>
+        <td colspan="9" style="background-color: #eeeeeeee;"></td>
+        </tr>
+
+        {% for persona in empleados if persona.turno in turnos_tarde %}
+        <tr>
+            <td>{{ persona.nombre }}</td>
+            {% for dia in ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] %}
+            <td>
+                {% if dia == persona.descanso %}
+                    <strong>Descanso</strong>
+                {% else %}
+                    {{ persona.turno }}
+                {% endif %}
+            </td>
+            {% endfor %}
+            <td>
+                <form method="POST" action="{{ url_for('no_rotar', nombre=persona.nombre) }}" style="display:inline;">
+                    <input type="checkbox" name="no_rotar" onchange="this.form.submit()" {% if persona.no_rotar %}checked{% endif %}>
+                </form>
+            <td>
+                <form method="POST" action="{{ url_for('eliminar', nombre=persona.nombre) }}" style="display:inline;">
+                    <button type="submit" onclick="return confirm('Quieres eliminar a *{{ persona.nombre }}*?')">Eliminar</button>
+                </form>
+            </td>
+            <td>
+                <form method="GET" action="{{ url_for('editar', nombre=persona.nombre) }}" style="display:inline;">
+                    <button type="submit">Editar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
